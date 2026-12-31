@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>BUJULA® · Windows-Download</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#e5f1fc;font:16px/1.55 system-ui;display:grid;min-height:100dvh;place-items:center}
+main{padding:clamp(20px,5vw,44px);max-width:540px;background:#1a293d;border-top:4px solid #21b1ff;border-radius:12px}
+b{color:#61c7ff}h1{font-size:27px}small{color:#bed1df}input,button{display:block;width:100%;padding:14px;margin:8px 0 16px;border:1px solid #6089a8;border-radius:6px;color:white;background:#101b2b;font:15px monospace}
+button{font:bold 16px system-ui;background:#0865c2;cursor:pointer}button:disabled{opacity:.6}
+</style>
+<main>
+<b>BUJULA® · Eventplanung Professionell</b>
+<h1>Download für Windows</h1>
+<p>Gib den Schlüssel ein, den du separat zu diesem Link erhalten hast. Die Freigabe ist nur einmal gültig.</p>
+<form autocomplete="off">
+<label>Downloadschlüssel<input type="password" maxlength="64" required spellcheck="false" autocomplete="off"></label>
+<button>BUJULA 9.2.0 herunterladen</button>
+</form>
+<p role="status"></p>
+<small>Windows 64 Bit · Vorabversion ohne digitale Signatur. Bei einem abgebrochenen Download benötigst du eine neue Freigabe.</small>
+</main>
+<script>
+const id=location.hash.slice(1),form=document.querySelector('form'),statusLine=document.querySelector('[role=status]')
+const input=form.querySelector('input'),button=form.querySelector('button')
+if(!/^[a-f0-9-]{36}$/i.test(id)){
+ button.disabled=true
+ statusLine.textContent='Öffne bitte den vollständigen Freigabelink.'
+}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ button.disabled=true
+ statusLine.textContent='Download wird vorbereitet …'
+ try{
+  const res=await fetch('https://zetowpmzaijcgtlenfve.supabase.co/functions/v1/downloads',{
+   method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+   body:JSON.stringify({action:'redeem',id,key:input.value})
+  })
+  if(res.status===403){statusLine.textContent='Link oder Schlüssel ungültig, gesperrt, abgelaufen oder bereits verwendet.';button.disabled=false;return}
+  if(!res.ok||!res.headers.get('content-type')?.includes('application/octet-stream'))throw Error()
+  const blob=await res.blob()
+  const checksum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
+  if(checksum!=='1957a26945dd9f1f2b6aaeea3df4fd48985d3604a7fb4fe747431a3499803cac')throw Error()
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(blob)
+  link.download='BUJULA-Setup-x64.exe'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+  statusLine.textContent='Download gestartet. Dieser Schlüssel wurde eingelöst.'
+ }catch{statusLine.textContent='Download fehlgeschlagen. Bitte Verbindung prüfen oder eine neue Freigabe anfordern.';button.disabled=false}
+ finally{input.value=''}
+}
+</script>
+</html>
