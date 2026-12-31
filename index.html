@@ -13,7 +13,7 @@ button{font:bold 16px system-ui;background:#0865c2;cursor:pointer}button:disable
 <main>
 <b>BUJULA® · Eventplanung Professionell</b>
 <h1>Download für Windows</h1>
-<p>Gib den Schlüssel ein, den du separat zu diesem Link erhalten hast. Die Freigabe ist nur einmal gültig.</p>
+<p>Gib den Schlüssel ein, den du separat zu diesem Link erhalten hast. Die Freigabe ist nur einmal für den Download gültig. Bewahre den Schlüssel zur Aktivierung in BUJULA auf.</p>
 <form autocomplete="off">
 <label>Downloadschlüssel<input type="password" maxlength="64" required spellcheck="false" autocomplete="off"></label>
 <button>BUJULA 9.2.0 herunterladen</button>
@@ -41,7 +41,7 @@ form.onsubmit=async e=>{
   if(!res.ok||!res.headers.get('content-type')?.includes('application/octet-stream'))throw Error()
   const blob=await res.blob()
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
-  if(checksum!=='1957a26945dd9f1f2b6aaeea3df4fd48985d3604a7fb4fe747431a3499803cac')throw Error()
+  if(checksum!=='aec7d5b5ba882e7e27674f9269c6ac05a3d2b350dbad2fb007312f4ef4c83fb5')throw Error()
   const link=document.createElement('a')
   link.href=URL.createObjectURL(blob)
   link.download='BUJULA-Setup-x64.exe'
