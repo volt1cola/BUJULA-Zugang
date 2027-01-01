@@ -50,7 +50,7 @@ form.onsubmit=async e=>{
   }
   const blob=new Blob(files,{type:'application/octet-stream'})
   const checksum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')
-  if(checksum!=='c53cb7dd436c50bb849f95dceaf8dbf27bf3dbd1bb2424b0f362949397b44b63'&&checksum!=='ed69f0c8098d62b13c90797efd0e3cee90a193449209b47b8df0f26144d0fc49'&&checksum!=='71f48fea86532569359fe25e784d8bde7ca8341a81e75ad02a41d9e09d681ccc')throw Error()
+  if(checksum!=='71f48fea86532569359fe25e784d8bde7ca8341a81e75ad02a41d9e09d681ccc')throw Error()
   const link=document.createElement('a')
   link.href=URL.createObjectURL(blob)
   link.download='BUJULA-Setup-x64.exe'
