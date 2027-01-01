@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>BUJULA® · Konto aktivieren</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://zetowpmzaijcgtlenfve.supabase.co; base-uri 'none'; form-action 'none'"><style>
+*{box-sizing:border-box}body{margin:0;background:#101b2b;color:#e5f1fc;font:16px/1.55 system-ui;display:grid;min-height:100dvh;place-items:center}
+main{padding:clamp(20px,5vw,44px);max-width:540px;background:#1a293d;border-top:4px solid #21b1ff;border-radius:12px}
+b{color:#61c7ff}h1{font-size:27px}small{color:#bed1df}input,button{display:block;width:100%;padding:14px;margin:8px 0 16px;border:1px solid #6089a8;border-radius:6px;color:white;background:#101b2b;font:15px monospace}
+button{font:bold 16px system-ui;background:#0865c2;cursor:pointer}button:disabled{opacity:.6}
+</style>
+<main>
+<b>BUJULA® · Eventplanung Professionell</b>
+<h1>Cloud-Konto aktivieren</h1>
+<p role="status" id="status">Bitte öffne den vollständigen Link aus deiner Einladung.</p>
+<form hidden>
+<label>Neues Passwort<input type="password" autocomplete="new-password" minlength="12" required></label>
+<label>Passwort wiederholen<input type="password" autocomplete="new-password" minlength="12" required></label>
+<button>Passwort speichern</button>
+</form>
+<small>Der Softwarekey für die Windows-Version wird separat übergeben. Er ist unabhängig vom Cloud-Passwort.</small>
+</main>
+<script>
+;(()=>{
+ window.addEventListener('hashchange',()=>{if(location.hash)location.reload()})
+ const params=new URLSearchParams(location.hash.slice(1))
+ history.replaceState(null,'',location.pathname)
+ let token=params.get('access_token')
+ const notice=document.getElementById('status'),form=document.querySelector('form'),[first,second,save]=form.elements
+ const endpoint='https://zetowpmzaijcgtlenfve.supabase.co/auth/v1/'
+ const headers={apikey:'sb_publishable_jpRurMbQFmjyozq_h1lgLw_qvjuzYUG',Authorization:'Bearer '+token,'Content-Type':'application/json'}
+ const expire=()=>{
+  form.reset()
+  form.hidden=true
+  token=null
+  delete headers.Authorization
+  notice.textContent='Einladung ungültig oder abgelaufen. Bitte eine neue Einladung anfordern.'
+ }
+ if(params.has('error')||params.has('error_code'))return expire()
+ if(!token||params.get('type')!=='invite')return
+ for(const k of ['access_token','refresh_token'])params.delete(k)
+ notice.textContent='Wähle ein Passwort mit mindestens 12 Zeichen für deine Anmeldung in BUJULA.'
+ form.hidden=false
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(save.disabled||!token)return
+  if(first.value!==second.value){notice.textContent='Die Passwörter stimmen nicht überein.';return}
+  save.disabled=true
+  notice.textContent='Passwort wird gespeichert …'
+  const options={headers,redirect:'error',cache:'no-store',credentials:'omit'}
+  try{
+   const res=await fetch(endpoint+'user',{...options,method:'PUT',body:JSON.stringify({password:first.value})})
+   if([401,403].includes(res.status))return expire()
+   if(!res.ok){notice.textContent='Speichern nicht möglich. Bitte ein anderes sicheres Passwort wählen oder später erneut versuchen.';return}
+   form.reset()
+   form.hidden=true
+   token=null
+   notice.textContent='Passwort gespeichert. Öffne BUJULA und melde dich unter Cloud → Anmeldung & Verwaltung mit deiner E-Mail-Adresse und deinem neuen Passwort an.'
+   await fetch(endpoint+'logout?scope=local',{...options,method:'POST'}).catch(()=>{})
+   delete headers.Authorization
+  }catch{notice.textContent='Verbindung fehlgeschlagen. Bitte erneut versuchen.'}
+  finally{save.disabled=false}
+ }
+})()
+</script>
+</html>
